@@ -1,0 +1,1 @@
+{"description":"Track free trials, coupons, free game claims and subscription renewals before they expire. Local-first static web app.","license":"MIT","name":"expiry-guard","private":true,"scripts":{"check":"node --check app.js","start":"python3 -m http.server 8000"},"version":"1.0.0"}

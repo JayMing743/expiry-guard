@@ -1,0 +1,16 @@
+# AWS Amplify Hosting build spec — Expiry Guard
+# Pure static site: no build step, publish the repository root as-is.
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - echo "Static site — no build step required."
+  artifacts:
+    baseDirectory: .
+    files:
+      - index.html
+      - styles.css
+      - app.js
+  cache:
+    paths: []

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expiry Guard — Never miss a deadline that costs you money</title>
+<meta name="description" content="Track free trials, coupons, free game claims and subscription renewals before they expire. Local-first, private, free.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 54 12v18c0 15-9.5 25.5-22 30C19.5 55.5 10 45 10 30V12Z' fill='%23d8ff5e'/%3E%3Cpath d='M32 16v16l11 7' stroke='%230b0f0c' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Expiry Guard home">
+    <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 54 12v18c0 15-9.5 25.5-22 30C19.5 55.5 10 45 10 30V12Z" fill="currentColor"/><path d="M32 16v16l11 7" stroke="#0b0f0c" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Expiry<em>Guard</em></span>
+  </a>
+  <p class="topbar-note">Local-first · No account · Your data never leaves this browser</p>
+  <button class="btn btn-primary" id="addBtnTop" type="button">＋&nbsp; Track a deadline</button>
+</header>
+
+<main class="wrap">
+  <!-- Hero / spotlight -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Free trials · Coupons · Free games · Renewals</p>
+      <h1>Deadlines are<br>quietly <span class="hl">expensive.</span></h1>
+      <p class="lede">A forgotten trial renews. A coupon dies in your inbox. A free game vanishes at midnight. Expiry Guard keeps every money deadline in one place — sorted by urgency, counted down live, and exportable to your calendar.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg" id="addBtnHero" type="button">＋ Track a deadline</button>
+        <button class="btn btn-ghost btn-lg" id="icsBtnHero" type="button">Export calendar (.ics)</button>
+      </div>
+    </div>
+
+    <aside class="spotlight" id="spotlight" aria-live="polite">
+      <p class="spotlight-label"><span class="pulse-dot" aria-hidden="true"></span> Next deadline</p>
+      <div id="spotlightBody"></div>
+    </aside>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats" aria-label="Summary">
+    <div class="stat"><span class="stat-value" id="statSaved">$0</span><span class="stat-label">Saved by claiming in time</span></div>
+    <div class="stat stat-risk"><span class="stat-value" id="statRisk">$0</span><span class="stat-label">At risk in the next 7 days</span></div>
+    <div class="stat"><span class="stat-value" id="statActive">0</span><span class="stat-label">Active deadlines</span></div>
+    <div class="stat"><span class="stat-value" id="statClaimed">0</span><span class="stat-label">Claimed / handled</span></div>
+  </section>
+
+  <!-- Toolbar -->
+  <section class="toolbar" aria-label="Find and manage deadlines">
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="searchInput" type="search" placeholder="Search deadlines…" autocomplete="off">
+    </label>
+    <div class="chips" id="typeChips" role="group" aria-label="Filter by type"></div>
+    <label class="select-wrap">Status
+      <select id="statusFilter">
+        <option value="all">All</option>
+        <option value="active" selected>Active</option>
+        <option value="claimed">Claimed</option>
+        <option value="expired">Expired</option>
+      </select>
+    </label>
+    <label class="select-wrap">Sort
+      <select id="sortSelect">
+        <option value="urgency" selected>Most urgent</option>
+        <option value="value">Highest value</option>
+        <option value="deadline">Deadline</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="databar" aria-label="Data tools">
+    <span id="demoBadge" class="demo-badge" hidden>Showing demo data — edit or delete anything, it’s yours now.</span>
+    <span class="data-actions">
+      <button class="btn btn-small" id="exportBtn" type="button">Export JSON</button>
+      <button class="btn btn-small" id="importBtn" type="button">Import JSON</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+      <button class="btn btn-small" id="icsBtn" type="button">Export .ics</button>
+      <button class="btn btn-small btn-quiet" id="demoBtn" type="button">Restore demo data</button>
+    </span>
+  </section>
+
+  <!-- List -->
+  <section id="list" aria-label="Deadlines"></section>
+  <section id="emptyState" class="empty" hidden></section>
+
+  <footer class="footer">
+    <p><strong>Expiry Guard</strong> runs entirely in your browser. Entries are stored in <code>localStorage</code> on this device only — export JSON to back them up or move them.</p>
+    <p class="footer-sub">Built for the AWS Amplify “Amplify Your Ideas” hackathon · Category: #daily-life-enhancement · Hosting cost on the Amplify free tier: $0</p>
+  </footer>
+</main>
+
+<!-- Add / edit modal -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">Track a deadline</h2>
+      <button class="icon-btn" id="modalClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <form id="itemForm" novalidate>
+      <input type="hidden" id="fId">
+      <label class="field field-wide">Name *
+        <input id="fName" type="text" placeholder="e.g. Music app free trial ends" maxlength="120" required>
+      </label>
+      <label class="field">Type
+        <select id="fType">
+          <option value="trial">Free trial</option>
+          <option value="coupon">Coupon / voucher</option>
+          <option value="game">Free game claim</option>
+          <option value="subscription">Subscription renewal</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+      <label class="field">Deadline *
+        <input id="fDeadline" type="datetime-local" required>
+      </label>
+      <label class="field">Value at stake (USD)
+        <input id="fValue" type="number" min="0" step="0.01" placeholder="0.00">
+      </label>
+      <label class="field">Link (claim / cancel page)
+        <input id="fLink" type="url" placeholder="https://…">
+      </label>
+      <label class="field field-wide">Note
+        <textarea id="fNote" rows="2" maxlength="400" placeholder="Anything future-you needs to know…"></textarea>
+      </label>
+      <p class="form-error" id="formError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="cancelBtn" type="button">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="saveBtn">Save deadline</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
